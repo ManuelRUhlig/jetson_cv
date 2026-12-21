@@ -1,0 +1,6 @@
+{
+  "input_source": "dummy",
+  "queue_size": 2,
+  "metrics_interval_s": 5,
+  "output_dir": "output"
+}

@@ -1,0 +1,9 @@
+{
+  "data_dir": "data/dummy_data",
+  "left_subdir": "image_2_left",
+  "right_subdir": "image_3_right",
+  "series_ids": ["000000", "000001", "000002", "000003", "000004"],
+  "frame_suffixes": ["10", "11"],
+  "timestamp_between_consecutive_frames": 0.5,
+  "end_behavior": "stop"
+}

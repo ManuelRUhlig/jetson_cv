@@ -1,0 +1,7 @@
+{
+  "model": "yolo26n.pt",
+  "image_side": "right",
+  "confidence_threshold": 0.8,
+  "warmup_iterations": 3,
+  "half": true
+}
