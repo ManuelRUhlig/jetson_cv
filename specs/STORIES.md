@@ -29,9 +29,9 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 | PIPE-11 | Clean shutdown on Ctrl+C | PIPE-10 | Done |
 | PIPE-12 | JSON output sink | PIPE-3, PIPE-10 | Done |
 | PIPE-13 | Metrics and timing report | PIPE-10 | Done |
-| PIPE-14 | Entry point `src/main.py` | PIPE-4 to PIPE-13 | Open |
-| PIPE-15 | Repository setup | none | Open |
-| PIPE-16 | Test suite and stub detector | PIPE-4 to PIPE-14 | Open |
+| PIPE-14 | Entry point `src/main.py` | PIPE-4 to PIPE-13 | Done |
+| PIPE-15 | Repository setup | none | Done |
+| PIPE-16 | Test suite and stub detector | PIPE-4 to PIPE-14 | Done |
 
 ## Stories
 
@@ -171,7 +171,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-14: Entry point
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a user, I want one command to run the pipeline so that I can start a run without writing code.
 - **Covers:** FR-1, FR-3 to FR-15 (integration)
 - **Acceptance:**
@@ -180,7 +180,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-15: Repository setup
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a developer, I want the folders and ignore rules in place so that generated files do not enter git.
 - **Acceptance:**
   - `output/` is listed in `.gitignore`.
@@ -189,7 +189,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-16: Test suite and stub detector
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a developer, I want focused tests that run without real YOLO inference so that tests are fast and repeatable.
 - **Acceptance:**
   - A fast stub detector (returns immediately) exists for tests. Exact 10-file assertions use only this stub.
