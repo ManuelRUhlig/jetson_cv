@@ -24,6 +24,11 @@ def test_repo_configs_load_with_defaults():
     assert config.load_tracker_config() == {}
 
 
+def test_frame_size_accepts_positive_pair(tmp_path):
+    cfg = config.load_preprocessing_config(write(tmp_path, {"frame_size": [640, 480], "crop": True}))
+    assert cfg == {"frame_size": [640, 480], "crop": True}
+
+
 def test_detector_defaults_when_keys_missing(tmp_path):
     det = config.load_detector_config(write(tmp_path, {}))
     assert det == {
