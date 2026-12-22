@@ -39,10 +39,17 @@ class Pipeline:
     def join(self, timeout):
         """Wait for all workers to exit. Raises TimeoutError or RuntimeError (a stage failed)."""
         deadline = time.monotonic() + timeout
+        stopped_for_failure = False
         for w in self.workers:
-            w.thread.join(max(0.0, deadline - time.monotonic()))
-            if w.thread.is_alive():
-                raise TimeoutError(f"stage {w.name!r} did not exit within {timeout}s")
+            while w.thread.is_alive():
+                if not stopped_for_failure and any(x.error is not None for x in self.workers):
+                    # A failed stage stops the rest, including one blocked in a read.
+                    self.request_stop()
+                    stopped_for_failure = True
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    raise TimeoutError(f"stage {w.name!r} did not exit within {timeout}s")
+                w.thread.join(min(left, 0.05))
         for w in self.workers:
             if w.error is not None:
                 raise RuntimeError(f"stage {w.name!r} failed: {w.error}") from w.error
