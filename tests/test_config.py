@@ -15,6 +15,7 @@ def write(tmp_path, content):
 def test_repo_configs_load_with_defaults():
     rt = config.load_runtime_config()
     assert rt["input_source"] == "dummy" and rt["queue_size"] == 2
+    assert rt["save_annotated_images"] is True
     dc = config.load_dummy_capture_config()
     assert dc["timestamp_between_consecutive_frames"] == 0.5
     assert dc["end_behavior"] == "stop"
@@ -54,6 +55,7 @@ def test_camera_input_rejected(tmp_path):
         (config.load_runtime_config, {"metrics_interval_s": 0}, "metrics_interval_s"),
         (config.load_runtime_config, {"output_dir": ""}, "output_dir"),
         (config.load_runtime_config, {"input_source": "usb"}, "input_source"),
+        (config.load_runtime_config, {"save_annotated_images": "yes"}, "save_annotated_images"),
         (config.load_dummy_capture_config, {"end_behavior": "repeat"}, "end_behavior"),
         (config.load_dummy_capture_config, {"series_ids": []}, "series_ids"),
         (config.load_dummy_capture_config, {"series_ids": [0]}, "series_ids"),

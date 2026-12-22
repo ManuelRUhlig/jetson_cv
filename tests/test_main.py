@@ -33,12 +33,33 @@ def run_stub(output_root, config_dir=CONFIG_DIR, err=None):
     )
 
 
+def configs_with(tmp_path, **runtime_overrides):
+    """Copy of configs/ with runtime.json keys overridden."""
+    configs = tmp_path / "configs"
+    shutil.copytree(CONFIG_DIR, configs)
+    runtime = json.loads((configs / "runtime.json").read_text())
+    runtime.update(runtime_overrides)
+    (configs / "runtime.json").write_text(json.dumps(runtime))
+    return configs
+
+
 def test_stop_run_on_dummy_data_writes_ten_files_and_exits_zero(tmp_path):
-    assert run_stub(tmp_path) == 0
-    names = sorted(p.name for p in (tmp_path / "output" / RUN_ID).iterdir())
-    assert names == [f"{i:06d}.json" for i in range(10)]
-    first = json.loads((tmp_path / "output" / RUN_ID / "000000.json").read_text())
+    # Exact count with the stub. Annotation is off here: PNG encoding slows the sink, and
+    # drop-oldest could then drop a frame. Annotated output is covered in test_output.py.
+    configs = configs_with(tmp_path / "cfg", save_annotated_images=False)
+    assert run_stub(tmp_path, config_dir=configs) == 0
+    run_dir = tmp_path / "output" / RUN_ID
+    assert sorted(p.name for p in run_dir.glob("*.json")) == [f"{i:06d}.json" for i in range(10)]
+    assert not list(run_dir.glob("*.png"))
+    first = json.loads((run_dir / "000000.json").read_text())
     assert first["frame_id"] == 0 and first["model"] == "yolo26n.pt" and first["results"] == []
+
+
+def test_default_run_writes_a_png_next_to_each_json(tmp_path):
+    assert run_stub(tmp_path) == 0  # save_annotated_images defaults to true
+    run_dir = tmp_path / "output" / RUN_ID
+    jsons = sorted(p.stem for p in run_dir.glob("*.json"))
+    assert jsons and sorted(p.stem for p in run_dir.glob("*.png")) == jsons
 
 
 def test_camera_input_is_refused_at_startup(tmp_path):

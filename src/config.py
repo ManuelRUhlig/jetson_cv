@@ -63,6 +63,7 @@ RUNTIME = {
     "queue_size": (2, _int_between(1, 2), "an integer 1 or 2"),
     "metrics_interval_s": (5, _num_gt0, "a number greater than 0"),
     "output_dir": ("output", _nonempty_str, "a non-empty string"),
+    "save_annotated_images": (True, _bool, "true or false"),
 }
 
 DUMMY_CAPTURE = {

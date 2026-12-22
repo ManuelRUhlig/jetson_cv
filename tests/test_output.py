@@ -1,17 +1,20 @@
 import json
 from datetime import datetime, timezone
 
+import numpy as np
 import pytest
 
 from src.config import (
+    PROJECT_ROOT,
     load_detector_config,
     load_dummy_capture_config,
     load_preprocessing_config,
     load_tracker_config,
 )
-from src.runtime.output import JsonWriter
+from src.data_types import Detections, Tracks
+from src.runtime.output import JsonWriter, annotate
 from src.runtime.pipeline import Pipeline
-from tests.stubs import StubModel
+from tests.stubs import FakeBoxes, StubModel, StubResult
 
 cv2 = pytest.importorskip("cv2")
 from src.stages.capture import DummyCapture
@@ -117,3 +120,70 @@ def test_unwritable_output_fails_at_startup(tmp_path):
     blocker.write_text("a file, not a folder")
     with pytest.raises(OSError):
         JsonWriter("output", now=NOW, root=tmp_path)
+
+
+GREEN = np.array([0, 255, 0], dtype=np.uint8)  # BOX_COLOR, BGR
+TWO_BOXES = FakeBoxes(xyxy=[[10, 20, 100, 120], [200, 50, 300, 150]], conf=[0.91234, 0.5], cls=[0, 1])
+NAMES = {0: "car", 1: "person"}
+
+
+def test_annotate_counts_boxes_and_draws_on_a_copy():
+    image = np.zeros((200, 400, 3), dtype=np.uint8)
+    canvas, drawn = annotate(image, StubResult(orig_img=image, boxes=TWO_BOXES, names=NAMES))
+    assert drawn == 2
+    assert np.array_equal(canvas[20, 10], GREEN)  # top-left corner of the first box
+    assert not image.any()  # the input image itself is not modified
+
+
+def test_annotated_png_per_frame_has_boxes_and_input_size(tmp_path):
+    # Driven synchronously (no threads) so the 10-PNG count is exact regardless of timing.
+    right_path = PROJECT_ROOT / "data/dummy_data/image_3_right/000000_10.png"
+    writer = JsonWriter("output", now=NOW, root=tmp_path, save_annotated=True)
+    model = StubModel(boxes=TWO_BOXES, names=NAMES)
+    capture = DummyCapture(load_dummy_capture_config(), cv2.imread)
+    detector = Detector(load_detector_config(), lambda name: model, False)
+    tracker = Tracker(load_tracker_config())
+    frames = []
+    while (frame := capture.read()) is not None:
+        frames.append(frame)
+    for frame in frames:
+        writer.write(tracker.update(detector.detect(frame)))
+
+    pngs = sorted(p.name for p in writer.run_dir.glob("*.png"))
+    assert pngs == [f"{i:06d}.png" for i in range(10)]
+    saved = cv2.imread(str(writer.run_dir / "000000.png"))
+    assert saved.shape == cv2.imread(str(right_path)).shape  # same size as the input image
+    assert np.array_equal(saved[20, 10], GREEN)  # first box drawn
+    # Two boxes drawn on each frame: the detector's boxes are the same on every frame.
+    assert annotate(frames[0].image_right, model.results[3])[1] == 2
+
+
+def test_frame_without_detections_still_gets_a_plain_png(tmp_path):
+    image = np.full((50, 80, 3), 7, dtype=np.uint8)
+    writer = JsonWriter("output", now=NOW, root=tmp_path, save_annotated=True)
+    det = Detections(0, 0.0, "000000", "10", 1.0, "right", "yolo26n.pt",
+                     StubResult(orig_img=image))
+    writer.write(Tracks(0, 0.0, "000000", "10", 1.0, det))
+
+    saved = cv2.imread(str(writer.run_dir / "000000.png"))
+    assert np.array_equal(saved, image)  # no boxes: the image comes out unchanged
+
+
+def test_annotated_png_is_never_overwritten(tmp_path):
+    image = np.zeros((50, 80, 3), dtype=np.uint8)
+    writer = JsonWriter("output", now=NOW, root=tmp_path, save_annotated=True)
+    (writer.run_dir / "000000.png").write_bytes(b"earlier run")
+    det = Detections(0, 0.0, "000000", "10", 1.0, "right", "yolo26n.pt",
+                     StubResult(orig_img=image))
+    with pytest.raises(FileExistsError):
+        writer.write(Tracks(0, 0.0, "000000", "10", 1.0, det))
+    assert (writer.run_dir / "000000.png").read_bytes() == b"earlier run"
+
+
+def test_no_png_when_annotation_is_off(tmp_path):
+    image = np.zeros((50, 80, 3), dtype=np.uint8)
+    writer = JsonWriter("output", now=NOW, root=tmp_path)  # save_annotated defaults to False
+    det = Detections(0, 0.0, "000000", "10", 1.0, "right", "yolo26n.pt",
+                     StubResult(orig_img=image))
+    writer.write(Tracks(0, 0.0, "000000", "10", 1.0, det))
+    assert [p.name for p in writer.run_dir.iterdir()] == ["000000.json"]

@@ -2,5 +2,6 @@
   "input_source": "dummy",
   "queue_size": 2,
   "metrics_interval_s": 5,
-  "output_dir": "output"
+  "output_dir": "output",
+  "save_annotated_images": true
 }
