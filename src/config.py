@@ -33,6 +33,10 @@ def _num_gt0(v):
     return type(v) in (int, float) and math.isfinite(v) and v > 0
 
 
+def _num_ge0(v):
+    return type(v) in (int, float) and math.isfinite(v) and v >= 0
+
+
 def _num_between(lo, hi):
     return lambda v: type(v) in (int, float) and math.isfinite(v) and lo <= v <= hi
 
@@ -83,6 +87,7 @@ DUMMY_CAPTURE = {
 PREPROCESSING = {
     "frame_size": (None, _frame_size, "null or [width, height] with positive integers"),
     "crop": (False, _bool, "true or false"),
+    "wait_ms": (0, _num_ge0, "a number 0 or more (milliseconds)"),
 }
 
 OBJ_DETECT = {

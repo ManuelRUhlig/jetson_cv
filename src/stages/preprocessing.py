@@ -1,7 +1,9 @@
-"""Preprocessor: pass-through stage. Resize and crop are not implemented yet.
+"""Preprocessor: pass-through stage with a configurable wait per frame.
 
-No threads or queues here.
+Resize and crop are not implemented yet. No threads or queues here.
 """
+
+import time
 
 
 class Preprocessor:
@@ -15,6 +17,9 @@ class Preprocessor:
             raise ValueError(
                 "preprocessing.json: key 'crop' is not implemented yet, use false"
             )
+        self._wait_s = config.get("wait_ms", 0) / 1000
 
     def process(self, frame):
+        if self._wait_s > 0:
+            time.sleep(self._wait_s)
         return frame

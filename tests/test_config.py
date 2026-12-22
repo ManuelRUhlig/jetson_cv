@@ -19,7 +19,7 @@ def test_repo_configs_load_with_defaults():
     dc = config.load_dummy_capture_config()
     assert dc["timestamp_between_consecutive_frames"] == 0.5
     assert dc["end_behavior"] == "stop"
-    assert config.load_preprocessing_config() == {"frame_size": None, "crop": False}
+    assert config.load_preprocessing_config() == {"frame_size": None, "crop": False, "wait_ms": 100}
     det = config.load_detector_config()
     assert det["model"] == "yolo26n.pt" and det["image_side"] == "right"
     assert config.load_tracker_config() == {}
@@ -27,7 +27,7 @@ def test_repo_configs_load_with_defaults():
 
 def test_frame_size_accepts_positive_pair(tmp_path):
     cfg = config.load_preprocessing_config(write(tmp_path, {"frame_size": [640, 480], "crop": True}))
-    assert cfg == {"frame_size": [640, 480], "crop": True}
+    assert cfg == {"frame_size": [640, 480], "crop": True, "wait_ms": 0}
 
 
 def test_detector_defaults_when_keys_missing(tmp_path):
@@ -63,6 +63,10 @@ def test_camera_input_rejected(tmp_path):
         (config.load_preprocessing_config, {"frame_size": [0, 10]}, "frame_size"),
         (config.load_preprocessing_config, {"frame_size": [10]}, "frame_size"),
         (config.load_preprocessing_config, {"crop": "no"}, "crop"),
+        (config.load_preprocessing_config, {"wait_ms": -1}, "wait_ms"),
+        (config.load_preprocessing_config, {"wait_ms": "100"}, "wait_ms"),
+        (config.load_preprocessing_config, {"wait_ms": True}, "wait_ms"),
+        (config.load_preprocessing_config, {"wait_ms": float("inf")}, "wait_ms"),
         (config.load_detector_config, {"image_side": "center"}, "image_side"),
         (config.load_detector_config, {"confidence_threshold": 1.5}, "confidence_threshold"),
         (config.load_detector_config, {"warmup_iterations": -1}, "warmup_iterations"),
