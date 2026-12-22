@@ -48,6 +48,7 @@ class Detector:
             capture_timestamp=frame.capture_timestamp,
             series_id=frame.series_id,
             frame_suffix=frame.frame_suffix,
+            ingest_time=frame.ingest_time,
             image_side=self._side,
             model=self._model_name,
             model_result=self._predict(image),

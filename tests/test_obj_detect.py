@@ -64,8 +64,8 @@ def test_model_result_is_unmodified(tmp_path):
     det = Detector(cfg(warmup_iterations=0), lambda name: model, False, root=tmp_path)
     d = det.detect(make_frame(4))
     assert d.model_result is model.results[0]
-    assert (d.frame_id, d.capture_timestamp, d.series_id, d.frame_suffix, d.model) == (
-        4, 2.0, "000000", "10", "yolo26n.pt",
+    assert (d.frame_id, d.capture_timestamp, d.series_id, d.frame_suffix, d.ingest_time, d.model) == (
+        4, 2.0, "000000", "10", 1.0, "yolo26n.pt",
     )
 
 
