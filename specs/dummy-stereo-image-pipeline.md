@@ -183,7 +183,7 @@ Each stage has its own JSON file under `configs/` at the project root. A file is
 }
 ```
 
-- `model`: non-empty model name or path. The repo config sets `yolo26s.pt`. A missing key defaults to `yolo26n.pt`. A relative path resolves from the project root. If that file exists it is loaded; otherwise the value is passed to Ultralytics as a model name. Model weights live in the project root: `yolo26s.pt` and `yolo26m.pt` are committed there. `yolo26n.pt` in the project root is ignored by git (`.gitignore`); only `scripts/yolo26n.pt` is committed. `scripts/config.json` still uses `yolo26n.pt` for `scripts/predict.py`.
+- `model`: non-empty model name or path. The repo config sets `yolo26s.pt`. A missing key defaults to `yolo26n.pt`. A relative path resolves from the project root. If that file exists it is loaded; otherwise the value is passed to Ultralytics as a model name. Model weights are not in git: `*.pt` files at the project root and under `scripts/` are ignored (`.gitignore`), so weights must be fetched or placed locally. `scripts/config.json` still uses `yolo26n.pt` for `scripts/predict.py`.
 - `image_side`: exactly `"left"` or `"right"`, default `"right"`. The detector runs inference once per frame on that image only. It never runs on the other image.
 - `confidence_threshold`: number in [0, 1]. The repo config sets 0.4. A missing key defaults to 0.8.
 - `warmup_iterations`: integer, 0 or more.

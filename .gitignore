@@ -36,3 +36,8 @@ crash.*.log
 .DS_Store
 Thumbs.db
 .idea/
+
+# Model weights (fetched or placed locally, never committed)
+/*.pt
+scripts/*.pt
+yolo26*.pt
