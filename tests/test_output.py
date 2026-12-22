@@ -34,7 +34,7 @@ def stub_pipeline(writer):
     return Pipeline(
         source=("capture", capture.read),
         stages=[
-            ("preprocess", Preprocessor(load_preprocessing_config()).process),
+            ("preprocess", Preprocessor(dict(load_preprocessing_config(), wait_ms=0)).process),
             ("detect", detector.detect),
             ("track", Tracker(load_tracker_config()).update),
             ("sink", writer.write),

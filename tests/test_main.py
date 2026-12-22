@@ -43,10 +43,18 @@ def configs_with(tmp_path, **runtime_overrides):
     return configs
 
 
+def set_preprocessing_wait(configs, wait_ms):
+    path = configs / "preprocessing.json"
+    prep = json.loads(path.read_text())
+    prep["wait_ms"] = wait_ms
+    path.write_text(json.dumps(prep))
+
+
 def test_stop_run_on_dummy_data_writes_ten_files_and_exits_zero(tmp_path):
     # Exact count with the stub. Annotation is off here: PNG encoding slows the sink, and
     # drop-oldest could then drop a frame. Annotated output is covered in test_output.py.
     configs = configs_with(tmp_path / "cfg", save_annotated_images=False)
+    set_preprocessing_wait(configs, 0)  # the wait would make drop-oldest drop frames
     assert run_stub(tmp_path, config_dir=configs) == 0
     run_dir = tmp_path / "output" / RUN_ID
     assert sorted(p.name for p in run_dir.glob("*.json")) == [f"{i:06d}.json" for i in range(10)]
