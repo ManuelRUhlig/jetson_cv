@@ -23,15 +23,15 @@ JOIN_TIMEOUT = 30
 
 
 def test_loop_mode_full_pipeline_with_stub_runs_until_stop_event():
-    capture = DummyCapture(dict(load_dummy_capture_config(), end_behavior="loop"), cv2.imread)
-    detector = Detector(load_detector_config(), lambda name: StubModel(), False)
+    capture = DummyCapture(dict(load_dummy_capture_config(), end_behavior="loop", wait_ms=0), cv2.imread)
+    detector = Detector(dict(load_detector_config(), wait_ms=0), lambda name: StubModel(), False)
     results = []
     pipeline = Pipeline(
         source=("capture", capture.read),
         stages=[
-            ("preprocess", Preprocessor(load_preprocessing_config()).process),
+            ("preprocess", Preprocessor(dict(load_preprocessing_config(), wait_ms=0)).process),
             ("detect", detector.detect),
-            ("track", Tracker(load_tracker_config()).update),
+            ("track", Tracker(dict(load_tracker_config(), wait_ms=0)).update),
             ("sink", results.append),
         ],
         queue_size=2,

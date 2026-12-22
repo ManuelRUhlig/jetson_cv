@@ -62,6 +62,8 @@ def _frame_size(v):
 
 
 # key: (default, check, rule shown in the error message)
+WAIT_MS = (0, _num_ge0, "a number 0 or more (milliseconds)")  # per-frame stage wait
+
 RUNTIME = {
     "input_source": ("dummy", _one_of("dummy", "camera"), '"dummy" or "camera"'),
     "queue_size": (2, _int_between(1, 2), "an integer 1 or 2"),
@@ -82,12 +84,13 @@ DUMMY_CAPTURE = {
     "frame_suffixes": (["10", "11"], _str_list, "a non-empty list of strings"),
     "timestamp_between_consecutive_frames": (0.5, _num_gt0, "a number greater than 0"),
     "end_behavior": ("stop", _one_of("stop", "loop"), '"stop" or "loop"'),
+    "wait_ms": WAIT_MS,
 }
 
 PREPROCESSING = {
     "frame_size": (None, _frame_size, "null or [width, height] with positive integers"),
     "crop": (False, _bool, "true or false"),
-    "wait_ms": (0, _num_ge0, "a number 0 or more (milliseconds)"),
+    "wait_ms": WAIT_MS,
 }
 
 OBJ_DETECT = {
@@ -96,9 +99,12 @@ OBJ_DETECT = {
     "confidence_threshold": (0.8, _num_between(0, 1), "a number from 0 to 1"),
     "warmup_iterations": (3, _int_min(0), "an integer 0 or more"),
     "half": (True, _bool, "true or false"),
+    "wait_ms": WAIT_MS,
 }
 
-OBJ_TRACK = {}  # placeholder: no keys allowed
+OBJ_TRACK = {  # placeholder tracker: only the stage wait
+    "wait_ms": WAIT_MS,
+}
 
 
 def _label(name, path):
