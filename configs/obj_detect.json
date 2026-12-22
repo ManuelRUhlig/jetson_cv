@@ -3,5 +3,6 @@
   "image_side": "right",
   "confidence_threshold": 0.8,
   "warmup_iterations": 3,
-  "half": true
+  "half": true,
+  "wait_ms": 100
 }

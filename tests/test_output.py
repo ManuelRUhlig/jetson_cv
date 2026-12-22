@@ -29,14 +29,14 @@ CAR_JSON = json.dumps([{"name": "car", "confidence": 0.9}])
 
 
 def stub_pipeline(writer):
-    capture = DummyCapture(load_dummy_capture_config(), cv2.imread)
-    detector = Detector(load_detector_config(), lambda name: StubModel(result_json=CAR_JSON), False)
+    capture = DummyCapture(dict(load_dummy_capture_config(), wait_ms=0), cv2.imread)
+    detector = Detector(dict(load_detector_config(), wait_ms=0), lambda name: StubModel(result_json=CAR_JSON), False)
     return Pipeline(
         source=("capture", capture.read),
         stages=[
             ("preprocess", Preprocessor(dict(load_preprocessing_config(), wait_ms=0)).process),
             ("detect", detector.detect),
-            ("track", Tracker(load_tracker_config()).update),
+            ("track", Tracker(dict(load_tracker_config(), wait_ms=0)).update),
             ("sink", writer.write),
         ],
         queue_size=2,
@@ -79,8 +79,8 @@ def test_empty_detection_writes_empty_results(tmp_path):
             return "[]"
 
     writer = JsonWriter("output", now=NOW, root=tmp_path)
-    capture = DummyCapture(load_dummy_capture_config(), cv2.imread)
-    detector = Detector(load_detector_config(), lambda name: StubModel(), False)
+    capture = DummyCapture(dict(load_dummy_capture_config(), wait_ms=0), cv2.imread)
+    detector = Detector(dict(load_detector_config(), wait_ms=0), lambda name: StubModel(), False)
 
     def detect_nothing(frame):
         d = detector.detect(frame)
@@ -91,7 +91,7 @@ def test_empty_detection_writes_empty_results(tmp_path):
         source=("capture", capture.read),
         stages=[
             ("detect", detect_nothing),
-            ("track", Tracker(load_tracker_config()).update),
+            ("track", Tracker(dict(load_tracker_config(), wait_ms=0)).update),
             ("sink", writer.write),
         ],
         queue_size=2,
@@ -140,9 +140,9 @@ def test_annotated_png_per_frame_has_boxes_and_input_size(tmp_path):
     right_path = PROJECT_ROOT / "data/dummy_data/image_3_right/000000_10.png"
     writer = JsonWriter("output", now=NOW, root=tmp_path, save_annotated=True)
     model = StubModel(boxes=TWO_BOXES, names=NAMES)
-    capture = DummyCapture(load_dummy_capture_config(), cv2.imread)
-    detector = Detector(load_detector_config(), lambda name: model, False)
-    tracker = Tracker(load_tracker_config())
+    capture = DummyCapture(dict(load_dummy_capture_config(), wait_ms=0), cv2.imread)
+    detector = Detector(dict(load_detector_config(), wait_ms=0), lambda name: model, False)
+    tracker = Tracker(dict(load_tracker_config(), wait_ms=0))
     frames = []
     while (frame := capture.read()) is not None:
         frames.append(frame)

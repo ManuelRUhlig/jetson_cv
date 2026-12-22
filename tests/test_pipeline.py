@@ -27,10 +27,10 @@ def all_dead(pipeline):
 
 
 def test_stop_mode_runs_end_to_end_on_dummy_data():
-    capture = DummyCapture(load_dummy_capture_config(), cv2.imread)
-    detector = Detector(load_detector_config(), lambda name: StubModel(), False)
-    preprocessor = Preprocessor(load_preprocessing_config())
-    tracker = Tracker(load_tracker_config())
+    capture = DummyCapture(dict(load_dummy_capture_config(), wait_ms=0), cv2.imread)
+    detector = Detector(dict(load_detector_config(), wait_ms=0), lambda name: StubModel(), False)
+    preprocessor = Preprocessor(dict(load_preprocessing_config(), wait_ms=0))
+    tracker = Tracker(dict(load_tracker_config(), wait_ms=0))
     results = []
     pipeline = Pipeline(
         source=("capture", capture.read),
@@ -64,7 +64,7 @@ def test_empty_source_ends_cleanly():
 
 
 def test_loop_mode_stops_on_stop_event_and_all_threads_exit():
-    capture = DummyCapture(dict(load_dummy_capture_config(), end_behavior="loop"), cv2.imread)
+    capture = DummyCapture(dict(load_dummy_capture_config(), end_behavior="loop", wait_ms=0), cv2.imread)
     results = []
     pipeline = Pipeline(
         source=("capture", capture.read),
@@ -135,7 +135,7 @@ def test_blocked_read_without_close_is_reported_not_hidden():
 
 
 def test_stop_with_real_capture_closes_it_and_joins():
-    capture = DummyCapture(dict(load_dummy_capture_config(), end_behavior="loop"), cv2.imread)
+    capture = DummyCapture(dict(load_dummy_capture_config(), end_behavior="loop", wait_ms=0), cv2.imread)
     results = []
     pipeline = Pipeline(
         source=("capture", capture.read),

@@ -11,7 +11,7 @@ from src.stages.obj_detect import Detector
 
 
 def cfg(**overrides):
-    return dict(load_detector_config(), **overrides)
+    return dict(load_detector_config(), **{"wait_ms": 0, **overrides})  # no per-frame wait unless asked
 
 
 def make_frame(i):
@@ -74,3 +74,16 @@ def test_load_failure_names_model(tmp_path):
 def test_warmup_failure_fails_before_capture(tmp_path):
     with pytest.raises(RuntimeError, match="'yolo26n.pt' failed to warm up"):
         Detector(cfg(warmup_iterations=1), lambda name: StubModel(fail=True), False, root=tmp_path)
+
+
+@pytest.mark.parametrize("wait_ms, expected", [(100, [0.1, 0.1]), (0, [])])
+def test_configured_wait_sleeps_once_per_frame_not_in_warmup(tmp_path, monkeypatch, wait_ms, expected):
+    from src.stages import obj_detect
+
+    calls = []
+    monkeypatch.setattr(obj_detect.time, "sleep", calls.append)
+    det = Detector(cfg(wait_ms=wait_ms, warmup_iterations=3), lambda name: StubModel(), False, root=tmp_path)
+    assert calls == []  # warmup does not wait
+    det.detect(make_frame(0))
+    det.detect(make_frame(1))
+    assert calls == expected

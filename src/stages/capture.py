@@ -1,4 +1,5 @@
-"""DummyCapture: reads the static stereo pairs in data/dummy_data, one per read().
+"""DummyCapture: reads the static stereo pairs in data/dummy_data, one per read(),
+with a configurable wait per frame.
 
 No threads or queues here. The image loader is passed in (cv2.imread in main).
 """
@@ -26,6 +27,7 @@ class DummyCapture:
         self._next = 0  # index into _order for the next read
         self._frame_id = 0
         self._closed = False
+        self._wait_s = config.get("wait_ms", 0) / 1000
         self._check_files()
 
     def close(self):
@@ -57,6 +59,8 @@ class DummyCapture:
             if not self._loop:
                 return None
             self._next = 0  # loop: restart the data; frame_id and timestamps keep counting
+        if self._wait_s > 0:
+            time.sleep(self._wait_s)
         series, suffix = self._order[self._next]
         name = f"{series}_{suffix}.png"
         left = self._load(self._left_dir / name)

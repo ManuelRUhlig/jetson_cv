@@ -18,16 +18,25 @@ def test_repo_configs_load_with_defaults():
     assert rt["save_annotated_images"] is True
     dc = config.load_dummy_capture_config()
     assert dc["timestamp_between_consecutive_frames"] == 0.5
-    assert dc["end_behavior"] == "stop"
+    assert dc["end_behavior"] == "stop" and dc["wait_ms"] == 100
     assert config.load_preprocessing_config() == {"frame_size": None, "crop": False, "wait_ms": 100}
     det = config.load_detector_config()
     assert det["model"] == "yolo26n.pt" and det["image_side"] == "right"
-    assert config.load_tracker_config() == {}
+    assert det["wait_ms"] == 100
+    assert config.load_tracker_config() == {"wait_ms": 100}
 
 
 def test_frame_size_accepts_positive_pair(tmp_path):
     cfg = config.load_preprocessing_config(write(tmp_path, {"frame_size": [640, 480], "crop": True}))
     assert cfg == {"frame_size": [640, 480], "crop": True, "wait_ms": 0}
+
+
+def test_wait_ms_defaults_to_zero_when_missing(tmp_path):
+    path = write(tmp_path, {})
+    assert config.load_dummy_capture_config(path)["wait_ms"] == 0
+    assert config.load_preprocessing_config(path)["wait_ms"] == 0
+    assert config.load_tracker_config(path) == {"wait_ms": 0}
+    assert config.load_detector_config(write(tmp_path, {"wait_ms": 2.5}))["wait_ms"] == 2.5
 
 
 def test_detector_defaults_when_keys_missing(tmp_path):
@@ -38,6 +47,7 @@ def test_detector_defaults_when_keys_missing(tmp_path):
         "confidence_threshold": 0.8,
         "warmup_iterations": 3,
         "half": True,
+        "wait_ms": 0,
     }
 
 
@@ -67,6 +77,18 @@ def test_camera_input_rejected(tmp_path):
         (config.load_preprocessing_config, {"wait_ms": "100"}, "wait_ms"),
         (config.load_preprocessing_config, {"wait_ms": True}, "wait_ms"),
         (config.load_preprocessing_config, {"wait_ms": float("inf")}, "wait_ms"),
+        (config.load_dummy_capture_config, {"wait_ms": -1}, "wait_ms"),
+        (config.load_dummy_capture_config, {"wait_ms": "100"}, "wait_ms"),
+        (config.load_dummy_capture_config, {"wait_ms": True}, "wait_ms"),
+        (config.load_dummy_capture_config, {"wait_ms": float("inf")}, "wait_ms"),
+        (config.load_detector_config, {"wait_ms": -1}, "wait_ms"),
+        (config.load_detector_config, {"wait_ms": "100"}, "wait_ms"),
+        (config.load_detector_config, {"wait_ms": True}, "wait_ms"),
+        (config.load_detector_config, {"wait_ms": float("nan")}, "wait_ms"),
+        (config.load_tracker_config, {"wait_ms": -1}, "wait_ms"),
+        (config.load_tracker_config, {"wait_ms": "100"}, "wait_ms"),
+        (config.load_tracker_config, {"wait_ms": False}, "wait_ms"),
+        (config.load_tracker_config, {"wait_ms": float("inf")}, "wait_ms"),
         (config.load_detector_config, {"image_side": "center"}, "image_side"),
         (config.load_detector_config, {"confidence_threshold": 1.5}, "confidence_threshold"),
         (config.load_detector_config, {"warmup_iterations": -1}, "warmup_iterations"),
