@@ -373,6 +373,6 @@ A later round adds `CameraCapture.read() -> Frame` for a camera or video file wi
 ## Open questions
 
 - The loader defaults for missing keys (`timestamp_between_consecutive_frames` 0.5, `model` `yolo26n.pt`, `confidence_threshold` 0.8, `half` true) differ from the repo config values (0.1, `yolo26s.pt`, 0.4, false). Should the loader defaults follow the repo configs?
-- Should model weights stay committed as binaries in the project root (`yolo26s.pt`, `yolo26m.pt`), or move to Git LFS or a download step? `yolo26m.pt` is not used by any config.
+- Decided: model weights are not committed to git. They are git-ignored (`.gitignore`) and must be fetched or placed locally. `yolo26m.pt` is not used by any config.
 - Should the raw `Results` be serialized with `Results.to_json()` only, or should the original tensors also be saved (for example with `torch.save`)?
 - Confirm paths: `configs/` and `output/<run_id>/<frame_id>.json`.
