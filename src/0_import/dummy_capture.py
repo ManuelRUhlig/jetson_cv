@@ -25,7 +25,12 @@ class DummyCapture:
         self._loop = config["end_behavior"] == "loop"
         self._next = 0  # index into _order for the next read
         self._frame_id = 0
+        self._closed = False
         self._check_files()
+
+    def close(self):
+        """Release the capture. Later read() calls return None. Holds no open files, so nothing else to free."""
+        self._closed = True
 
     def _check_files(self):
         """Fail at startup on a missing, unreadable or unexpected image."""
@@ -45,7 +50,9 @@ class DummyCapture:
                     raise ValueError(f"unreadable image: {path}")
 
     def read(self):
-        """Return the next Frame, or None after the last one (stop mode)."""
+        """Return the next Frame, or None after the last one (stop mode) or after close()."""
+        if self._closed:
+            return None
         if self._next >= len(self._order):
             if not self._loop:
                 return None

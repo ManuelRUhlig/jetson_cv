@@ -3,6 +3,7 @@
 Stage functions are plain callables. The last stage is the sink: its results are not queued.
 """
 
+import signal
 import threading
 import time
 
@@ -11,9 +12,13 @@ from src.runtime.worker import StageWorker
 
 
 class Pipeline:
-    def __init__(self, source, stages, queue_size, stop_event=None):
-        """source and stages are (name, fn) pairs. The source fn returns None when data ends."""
+    def __init__(self, source, stages, queue_size, stop_event=None, close_source=None):
+        """source and stages are (name, fn) pairs. The source fn returns None when data ends.
+
+        close_source (e.g. capture.close) is called on stop so a blocked source read returns.
+        """
         self.stop_event = stop_event or threading.Event()
+        self._close_source = close_source
         steps = [source] + list(stages)
         queues = [BoundedQueue(queue_size) for _ in steps[:-1]]
         self.workers = [
@@ -42,6 +47,16 @@ class Pipeline:
             if w.error is not None:
                 raise RuntimeError(f"stage {w.name!r} failed: {w.error}") from w.error
 
-    def stop(self, timeout):
+    def request_stop(self):
+        """Set the stop event and close the source. Does not wait; safe in a signal handler."""
         self.stop_event.set()
+        if self._close_source is not None:
+            self._close_source()
+
+    def stop(self, timeout):
+        self.request_stop()
         self.join(timeout)
+
+    def install_sigint_handler(self):
+        """Ctrl+C requests a stop. Call from the main thread."""
+        signal.signal(signal.SIGINT, lambda signum, frame: self.request_stop())
