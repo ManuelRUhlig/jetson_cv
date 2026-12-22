@@ -1,4 +1,3 @@
-import importlib
 import logging
 
 import numpy as np
@@ -8,7 +7,7 @@ from src.config import load_detector_config
 from src.data_types import Frame
 from tests.stubs import StubModel
 
-Detector = importlib.import_module("src.2_object_detection.obj_detect").Detector
+from src.stages.obj_detect import Detector
 
 
 def cfg(**overrides):

@@ -1,9 +1,5 @@
-import importlib
-
 from src.config import load_dummy_capture_config, PROJECT_ROOT
-
-capture_mod = importlib.import_module("src.0_import.dummy_capture")
-DummyCapture = capture_mod.DummyCapture
+from src.stages.capture import DummyCapture
 
 
 def fake_imread(calls):

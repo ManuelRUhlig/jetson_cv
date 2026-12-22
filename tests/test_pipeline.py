@@ -1,4 +1,3 @@
-import importlib
 import threading
 import time
 
@@ -15,10 +14,10 @@ from src.runtime.pipeline import Pipeline
 from tests.stubs import StubModel
 
 cv2 = pytest.importorskip("cv2")
-DummyCapture = importlib.import_module("src.0_import.dummy_capture").DummyCapture
-Preprocessor = importlib.import_module("src.1_preprocessing.preprocessing").Preprocessor
-Detector = importlib.import_module("src.2_object_detection.obj_detect").Detector
-Tracker = importlib.import_module("src.3_object_tracking.obj_track").Tracker
+from src.stages.capture import DummyCapture
+from src.stages.preprocessing import Preprocessor
+from src.stages.obj_detect import Detector
+from src.stages.obj_track import Tracker
 
 JOIN_TIMEOUT = 30
 

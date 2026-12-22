@@ -1,4 +1,3 @@
-import importlib
 import io
 import json
 import shutil
@@ -11,8 +10,8 @@ from src import main as entry
 from tests.stubs import StubModel
 
 cv2 = pytest.importorskip("cv2")
-Detector = importlib.import_module("src.2_object_detection.obj_detect").Detector
-Tracker = importlib.import_module("src.3_object_tracking.obj_track").Tracker
+from src.stages.obj_detect import Detector
+from src.stages.obj_track import Tracker
 
 NOW = datetime(2026, 1, 2, 3, 4, 5, tzinfo=timezone.utc)
 RUN_ID = "20260102T030405Z"
