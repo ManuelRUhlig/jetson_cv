@@ -21,6 +21,7 @@ class Pipeline:
         self._close_source = close_source
         steps = [source] + list(stages)
         queues = [BoundedQueue(queue_size) for _ in steps[:-1]]
+        self.queues = queues  # queues[i] carries the output of workers[i]
         self.workers = [
             StageWorker(
                 name,

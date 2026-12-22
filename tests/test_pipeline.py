@@ -12,7 +12,6 @@ from src.config import (
 )
 from src.data_types import Tracks
 from src.runtime.pipeline import Pipeline
-from src.runtime.queues import dropped_count
 
 cv2 = pytest.importorskip("cv2")
 DummyCapture = importlib.import_module("src.0_import.dummy_capture").DummyCapture
@@ -39,7 +38,6 @@ def all_dead(pipeline):
 
 
 def test_stop_mode_runs_end_to_end_on_dummy_data():
-    before = dropped_count()
     capture = DummyCapture(load_dummy_capture_config(), cv2.imread)
     detector = Detector(load_detector_config(), lambda name: StubModel(), False)
     preprocessor = Preprocessor(load_preprocessing_config())
@@ -60,7 +58,7 @@ def test_stop_mode_runs_end_to_end_on_dummy_data():
 
     assert all_dead(pipeline)
     # Every frame is either delivered or dropped by a full queue (accounted for, not lost).
-    assert len(results) + (dropped_count() - before) == 10
+    assert len(results) + sum(q.dropped for q in pipeline.queues) == 10
     ids = [t.frame_id for t in results]
     assert ids == sorted(set(ids))
     assert all(isinstance(t, Tracks) for t in results)
