@@ -33,7 +33,7 @@ The data lives in `data/dummy_data/`:
 
 Frame order: ascending series, then `_10` before `_11`. The order is `000000_10`, `000000_11`, `000001_10`, ..., `000004_11`.
 
-Timestamp rule: the first frame has `capture_timestamp = 0.0`. Each following frame has the previous timestamp plus `timestamp_between_consecutive_frames`. With the default of 0.5 s, the timestamps are `0.0, 0.5, ..., 4.5`. The delta applies between every pair of consecutive frames, including across series boundaries.
+Timestamp rule: the first frame has `capture_timestamp = 0.0`. Each following frame has the previous timestamp plus `timestamp_between_consecutive_frames`. With the value in `configs/dummy_capture.json` (0.1 s), the timestamps are `0.0, 0.1, ..., 0.9`. If the key is missing, the loader default of 0.5 s gives `0.0, 0.5, ..., 4.5`. The delta applies between every pair of consecutive frames, including across series boundaries.
 
 Both images of a frame are loaded and carried in the `Frame`, but the detector uses only the one selected by `image_side`.
 
@@ -99,7 +99,7 @@ Note for round 1: drop-oldest applies in `stop` mode too. When detection is slow
 
 - Frames are numpy arrays. Pass references between stages and avoid copying image data.
 - Do not log or print inside the hot loop.
-- Warm up YOLO before collecting measurements. Use half precision on the GPU when supported. If it is not supported, fall back to full precision and log one warning at startup.
+- Warm up YOLO before collecting measurements. When `half` is true, use half precision on the GPU when supported. If it is not supported, fall back to full precision and log one warning at startup.
 - Keep preprocessing minimal. Resize at most once, in one stage.
 
 ## Instrumentation
@@ -129,7 +129,8 @@ Each stage has its own JSON file under `configs/` at the project root. A file is
   "input_source": "dummy",
   "queue_size": 2,
   "metrics_interval_s": 5,
-  "output_dir": "output"
+  "output_dir": "output",
+  "save_annotated_images": true
 }
 ```
 
@@ -137,6 +138,8 @@ Each stage has its own JSON file under `configs/` at the project root. A file is
 - `queue_size`: integer, 1 or 2.
 - `metrics_interval_s`: number greater than 0.
 - `output_dir`: non-empty path string.
+- `save_annotated_images`: boolean, default true. When true, the output sink also writes an annotated `<frame_id as 6 digits>.png` next to each JSON file.
+- `runtime.json` has no `wait_ms`.
 
 `configs/dummy_capture.json`:
 
@@ -147,12 +150,13 @@ Each stage has its own JSON file under `configs/` at the project root. A file is
   "right_subdir": "image_3_right",
   "series_ids": ["000000", "000001", "000002", "000003", "000004"],
   "frame_suffixes": ["10", "11"],
-  "timestamp_between_consecutive_frames": 0.5,
-  "end_behavior": "stop"
+  "timestamp_between_consecutive_frames": 0.1,
+  "end_behavior": "stop",
+  "wait_ms": 100
 }
 ```
 
-- `timestamp_between_consecutive_frames`: number in seconds, greater than 0, default 0.5.
+- `timestamp_between_consecutive_frames`: number in seconds, greater than 0. The repo config sets 0.1. A missing key defaults to 0.5.
 - `end_behavior`: `"stop"` or `"loop"`, default `"stop"`. With `stop`, the pipeline shuts down cleanly after the last frame is processed. With `loop`, capture restarts at the first frame, `frame_id` and `capture_timestamp` keep increasing without reset, and the pipeline runs until Ctrl+C.
 - Each listed series and suffix must exist as `<series>_<suffix>.png` in both subdirectories. A missing, unreadable, or unexpected file (not in the lists) is an error at startup. The pipeline never silently produces fewer or more than the expected frames.
 
@@ -160,38 +164,40 @@ Each stage has its own JSON file under `configs/` at the project root. A file is
 
 ```json
 {
-  "frame_size": null,
-  "crop": false
+  "wait_ms": 0
 }
 ```
 
-- `frame_size`: `null` (no resize) or `[width, height]` positive integers. `crop`: boolean. With the defaults, `process(frame)` returns the same frame object.
+- `frame_size`: `null` (no resize) or `[width, height]` positive integers, default `null`. `crop`: boolean, default false. The repo config omits both, so the defaults apply. With the defaults, `process(frame)` returns the same frame object.
 
 `configs/obj_detect.json`:
 
 ```json
 {
-  "model": "yolo26n.pt",
+  "model": "yolo26s.pt",
   "image_side": "right",
-  "confidence_threshold": 0.8,
+  "confidence_threshold": 0.4,
   "warmup_iterations": 3,
-  "half": true
+  "half": false,
+  "wait_ms": 0
 }
 ```
 
-- `model`: non-empty model name or path, matching the `model` value used in `scripts/config.json`. A relative path resolves from the project root.
+- `model`: non-empty model name or path. The repo config sets `yolo26s.pt`. A missing key defaults to `yolo26n.pt`. A relative path resolves from the project root. If that file exists it is loaded; otherwise the value is passed to Ultralytics as a model name. Model weights live in the project root: `yolo26s.pt` and `yolo26m.pt` are committed there. `yolo26n.pt` in the project root is ignored by git (`.gitignore`); only `scripts/yolo26n.pt` is committed. `scripts/config.json` still uses `yolo26n.pt` for `scripts/predict.py`.
 - `image_side`: exactly `"left"` or `"right"`, default `"right"`. The detector runs inference once per frame on that image only. It never runs on the other image.
-- `confidence_threshold`: number in [0, 1].
+- `confidence_threshold`: number in [0, 1]. The repo config sets 0.4. A missing key defaults to 0.8.
 - `warmup_iterations`: integer, 0 or more.
-- `half`: boolean. Used only when a GPU supports it.
+- `half`: boolean. Used only when a GPU supports it. The repo config sets false. A missing key defaults to true.
 
 `configs/obj_track.json`:
 
 ```json
-{}
+{
+  "wait_ms": 0
+}
 ```
 
-Empty placeholder object. Unknown keys are rejected.
+The placeholder tracker's only key is `wait_ms`. Unknown keys are rejected.
 
 `configs/camera_capture.json` (context only, not validated or read in round 1):
 
@@ -202,6 +208,21 @@ Empty placeholder object. Unknown keys are rejected.
   "fps": 30
 }
 ```
+
+### Per-stage wait (`wait_ms`)
+
+`dummy_capture.json`, `preprocessing.json`, `obj_detect.json`, and `obj_track.json` each have a `wait_ms` key. It must be a finite number of 0 or more (milliseconds); booleans, strings, negative values, NaN, and infinity are rejected. A missing key defaults to 0. Each stage sleeps `wait_ms / 1000` seconds once per frame; 0 means no sleep. `runtime.json` has no `wait_ms`.
+
+Values in the repo configs:
+
+| Config | `wait_ms` |
+| --- | --- |
+| `dummy_capture.json` | 100 |
+| `preprocessing.json` | 0 |
+| `obj_detect.json` | 0 |
+| `obj_track.json` | 0 |
+
+Tests that need exact frame counts set `wait_ms` to 0 in every stage config, so the waits cannot cause drop-oldest to drop frames.
 
 All configs are validated before any thread starts. Invalid or unknown keys, wrong types, and out-of-range values fail with an error that names the file and the key.
 
@@ -224,7 +245,7 @@ File content:
   "frame_suffix": "10",
   "capture_timestamp": 0.0,
   "image_side": "right",
-  "model": "yolo26n.pt",
+  "model": "yolo26s.pt",
   "results": []
 }
 ```
@@ -291,10 +312,10 @@ The pipeline entry point is `src/main.py`, run as `python -m src.main`. `main.py
 ## Acceptance criteria
 
 1. Given default configs and `end_behavior: "stop"`, when the pipeline runs, then it exits with code 0 and up to 10 JSON files exist in one `output/<run_id>/` folder. Each file's `frame_id` is in 0 to 9, ids are unique and increasing, and file count equals frames read minus frames dropped (verifies FR-3, FR-5, FR-11). With a fast stub detector, exactly 10 files exist with `frame_id` 0 to 9.
-2. Given the default `timestamp_between_consecutive_frames`, when the files are read, then `capture_timestamp` values are `0.0, 0.5, 1.0, ..., 4.5`.
+2. Given the repo `timestamp_between_consecutive_frames` of 0.1, when the files are read, then `capture_timestamp` values are `0.0, 0.1, 0.2, ..., 0.9`. With the key missing (default 0.5), they are `0.0, 0.5, 1.0, ..., 4.5`.
 3. Given `timestamp_between_consecutive_frames: 1.0`, then timestamps are `0.0, 1.0, ..., 9.0`.
 4. Given `image_side: "left"`, when running with a model stub, then the stub receives only left images (10 calls); with `"right"`, only right images.
-5. Given `obj_detect.json` without `image_side` or `model`, when it is loaded, then `image_side` is `"right"` and `model` is `"yolo26n.pt"`.
+5. Given `obj_detect.json` without `image_side` or `model`, when it is loaded, then `image_side` is `"right"` and `model` is `"yolo26n.pt"`. The repo `obj_detect.json` sets `model` to `"yolo26s.pt"`.
 6. Given `end_behavior: "loop"`, when 25 frames have been processed and Ctrl+C is sent, then `frame_id` 0 to 24 exist with increasing timestamps and all threads join.
 7. Given a missing image, an unreadable image, or an extra `.png` in an image folder, when starting, then startup fails with an error naming the path and no thread runs.
 8. Given `input_source: "camera"`, when starting, then validation fails with "camera input is not implemented".
@@ -303,6 +324,7 @@ The pipeline entry point is `src/main.py`, run as `python -m src.main`. `main.py
 11. Given a slow detector stub and `queue_size: 1`, then queued items never exceed 1 and the oldest pending frame is dropped.
 12. Given a stage stub, each stage class can be unit tested without threads or queues.
 13. The metrics report shows per-stage average and p95, FPS, and latency, and excludes warmup.
+14. Given a stage config without `wait_ms`, when it is loaded, then `wait_ms` is 0. Given `wait_ms` that is negative, a string, a boolean, NaN, or infinity, then validation fails naming the file and `wait_ms`. Given `wait_ms: 100`, the stage sleeps 0.1 s once per frame.
 
 ## Affected code
 
@@ -320,7 +342,7 @@ Current state: `src/` is empty, `tests/` has only `placeholder.txt`, and `script
 
 Unit tests, no real YOLO inference (use a stub detector or a fake model):
 
-- Config loading, defaults, unknown keys, wrong types, ranges.
+- Config loading, defaults, unknown keys, wrong types, ranges, including `wait_ms` in each stage config.
 - `DummyCapture` order, timestamps for default and custom delta, `stop` and `loop`, missing/unreadable/extra files.
 - `Preprocessor` pass-through.
 - `Detector` left/right selection and carrying the raw result.
@@ -330,9 +352,9 @@ Unit tests, no real YOLO inference (use a stub detector or a fake model):
 
 Integration tests:
 
-- Full pipeline with a fast stub detector (returns immediately, so no drops), `stop` and `loop`, checks output files. Exact-count assertions (10 files) use this stub only; runs with a real model assert "up to 10".
+- Full pipeline with a fast stub detector (returns immediately, so no drops), `stop` and `loop`, checks output files. Exact-count assertions (10 files) use this stub only and set `wait_ms` to 0 in every stage config; runs with a real model assert "up to 10".
 - Shutdown with Ctrl+C equivalent (stop event), no hanging threads.
-- One optional real-model smoke test marked separately (needs `yolo26n.pt` and GPU or CPU).
+- One optional real-model smoke test marked separately (needs the weights of the model in `obj_detect.json`, currently `yolo26s.pt` in the project root, and GPU or CPU).
 
 ## Camera (context only)
 
@@ -340,16 +362,17 @@ A later round adds `CameraCapture.read() -> Frame` for a camera or video file wi
 
 ## Assumptions
 
-- Timestamps continue across series (frame 2 is at 1.0 s with the default delta); there is no per-series reset.
+- Timestamps continue across series (frame 2 is at 0.2 s with the repo delta of 0.1 s); there is no per-series reset.
 - `frame_id` and `capture_timestamp` never reset in loop mode.
 - Images are read with `cv2.imread` (BGR) and passed to Ultralytics as numpy arrays.
 - `configs/` at the project root and `output/<run_id>/<frame_id>.json` were chosen by the spec author and are open to change.
 - `Results.to_json()` is an acceptable serialization of "raw Ultralytics output".
-- Confidence default 0.8, `warmup_iterations` 3, `queue_size` 2, and `metrics_interval_s` 5 are initial values.
+- `confidence_threshold` 0.4 (repo config; loader default 0.8), `warmup_iterations` 3, `queue_size` 2, and `metrics_interval_s` 5 are initial values.
 - The pipeline entry point `python -m src.main` is a suggestion.
 
 ## Open questions
 
-- Is `confidence_threshold` 0.8 intended? It is high for YOLO.
+- The loader defaults for missing keys (`timestamp_between_consecutive_frames` 0.5, `model` `yolo26n.pt`, `confidence_threshold` 0.8, `half` true) differ from the repo config values (0.1, `yolo26s.pt`, 0.4, false). Should the loader defaults follow the repo configs?
+- Should model weights stay committed as binaries in the project root (`yolo26s.pt`, `yolo26m.pt`), or move to Git LFS or a download step? `yolo26m.pt` is not used by any config.
 - Should the raw `Results` be serialized with `Results.to_json()` only, or should the original tensors also be saved (for example with `torch.save`)?
 - Confirm paths: `configs/` and `output/<run_id>/<frame_id>.json`.

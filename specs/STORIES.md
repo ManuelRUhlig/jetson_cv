@@ -39,7 +39,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 - **Status:** Done
 - **Story:** As the owner, I want a clear spec for the dummy stereo pipeline so that a coding agent can implement it without guessing.
-- **Done when:** `dummy-stereo-image-pipeline.md` is accepted. The confidence default 0.8, `Results.to_json()` output, and the `configs/` and `output/` paths are accepted as written.
+- **Done when:** `dummy-stereo-image-pipeline.md` is accepted. The confidence default 0.8 (later tuned to 0.4 in `configs/obj_detect.json`), `Results.to_json()` output, and the `configs/` and `output/` paths are accepted as written.
 
 ### PIPE-2: Config loading and validation
 
@@ -49,7 +49,8 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 - **Acceptance:**
   - `configs/runtime.json`, `dummy_capture.json`, `camera_capture.json`, `preprocessing.json`, `obj_detect.json`, `obj_track.json` exist with the defaults from the spec.
   - Each config is loaded and passed only to its own component.
-  - `obj_detect.json` defaults to `model: "yolo26n.pt"` and `image_side: "right"` (AC-5).
+  - A missing `model` defaults to `"yolo26n.pt"` and a missing `image_side` to `"right"` (AC-5). The repo `obj_detect.json` sets `model: "yolo26s.pt"`.
+  - `dummy_capture.json`, `preprocessing.json`, `obj_detect.json`, and `obj_track.json` accept `wait_ms`: a finite number of 0 or more, booleans rejected, missing key defaults to 0. Repo values: 100, 0, 0, 0. `runtime.json` has no `wait_ms` (AC-14).
   - `input_source: "camera"` fails with "camera input is not implemented" (AC-8).
   - Unknown keys, wrong types, and out-of-range values fail before any thread starts and name the file and the key (AC-9).
   - `camera_capture.json` is not read or validated in round 1.
@@ -71,7 +72,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 - **Covers:** FR-3, FR-4
 - **Acceptance:**
   - Frames come in this order: series ascending, `_10` before `_11`, 10 frames in total.
-  - The first `capture_timestamp` is 0.0. Each next one adds `timestamp_between_consecutive_frames` (default 0.5), including across series. Default timestamps are `0.0, 0.5, ..., 4.5` (AC-2). A delta of 1.0 gives `0.0, 1.0, ..., 9.0` (AC-3).
+  - The first `capture_timestamp` is 0.0. Each next one adds `timestamp_between_consecutive_frames` (repo config 0.1, loader default 0.5), including across series. The repo config gives `0.0, 0.1, ..., 0.9`; the loader default gives `0.0, 0.5, ..., 4.5` (AC-2). A delta of 1.0 gives `0.0, 1.0, ..., 9.0` (AC-3).
   - Left and right images are loaded for each frame from `image_2_left` and `image_3_right`.
   - `read()` is testable without threads or queues.
 
@@ -112,7 +113,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 - **Covers:** FR-10
 - **Acceptance:**
   - `Tracker.update(detections)` returns `Tracks` containing the same `Detections`.
-  - `obj_track.json` is `{}` and rejects unknown keys.
+  - `obj_track.json` is `{"wait_ms": 0}`; `wait_ms` is its only key and unknown keys are rejected.
 
 ### PIPE-9: Bounded queues with drop-oldest
 
@@ -192,7 +193,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 - **Status:** Done
 - **Story:** As a developer, I want focused tests that run without real YOLO inference so that tests are fast and repeatable.
 - **Acceptance:**
-  - A fast stub detector (returns immediately) exists for tests. Exact 10-file assertions use only this stub.
+  - A fast stub detector (returns immediately) exists for tests. Exact 10-file assertions use only this stub and set `wait_ms` to 0 in every stage config.
   - Unit tests cover: config defaults and validation; `DummyCapture` order, timestamps, `stop`, `loop`, missing, unreadable, and extra files; preprocessor pass-through; left and right selection; tracker pass-through; `put_latest` and sentinel handling; JSON writer path and content.
   - Integration tests cover: the full pipeline with the stub in `stop` and `loop` mode, and shutdown with no hanging threads.
   - An optional real-model smoke test is marked separately.
