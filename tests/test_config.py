@@ -19,11 +19,11 @@ def test_repo_configs_load_with_defaults():
     dc = config.load_dummy_capture_config()
     assert dc["timestamp_between_consecutive_frames"] == 0.5
     assert dc["end_behavior"] == "stop" and dc["wait_ms"] == 100
-    assert config.load_preprocessing_config() == {"frame_size": None, "crop": False, "wait_ms": 100}
+    assert config.load_preprocessing_config() == {"frame_size": None, "crop": False, "wait_ms": 0}
     det = config.load_detector_config()
     assert det["model"] == "yolo26n.pt" and det["image_side"] == "right"
     assert det["wait_ms"] == 100
-    assert config.load_tracker_config() == {"wait_ms": 100}
+    assert config.load_tracker_config() == {"wait_ms": 0}
 
 
 def test_frame_size_accepts_positive_pair(tmp_path):

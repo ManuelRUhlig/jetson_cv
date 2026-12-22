@@ -1,8 +1,8 @@
 {
-  "model": "yolo26n.pt",
+  "model": "yolo26s.pt",
   "image_side": "right",
-  "confidence_threshold": 0.8,
+  "confidence_threshold": 0.4,
   "warmup_iterations": 3,
-  "half": true,
-  "wait_ms": 100
+  "half": false,
+  "wait_ms": 0
 }

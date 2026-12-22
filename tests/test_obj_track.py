@@ -7,7 +7,7 @@ from src.stages.obj_track import Tracker
 
 
 def test_config_has_only_the_wait():
-    assert load_tracker_config() == {"wait_ms": 100}
+    assert load_tracker_config() == {"wait_ms": 0}
 
 
 def test_update_forwards_detections_unchanged():
