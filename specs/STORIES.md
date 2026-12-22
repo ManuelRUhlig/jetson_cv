@@ -17,12 +17,12 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 | ID | Story | Depends on | Status |
 | --- | --- | --- | --- |
 | PIPE-1 | Spec for round 1 | none | Done |
-| PIPE-2 | Config loading and validation | none | Open |
-| PIPE-3 | Data types: Frame, Detections, Tracks | none | Open |
-| PIPE-4 | Dummy capture: order and timestamps | PIPE-2, PIPE-3 | Open |
-| PIPE-5 | Dummy capture: stop, loop, and input validation | PIPE-4 | Open |
-| PIPE-6 | Preprocessing pass-through | PIPE-2, PIPE-3 | Open |
-| PIPE-7 | Object detection on one selected image | PIPE-2, PIPE-3 | Open |
+| PIPE-2 | Config loading and validation | none | Done |
+| PIPE-3 | Data types: Frame, Detections, Tracks | none | Done |
+| PIPE-4 | Dummy capture: order and timestamps | PIPE-2, PIPE-3 | Done |
+| PIPE-5 | Dummy capture: stop, loop, and input validation | PIPE-4 | Done |
+| PIPE-6 | Preprocessing pass-through | PIPE-2, PIPE-3 | Done |
+| PIPE-7 | Object detection on one selected image | PIPE-2, PIPE-3 | Done |
 | PIPE-8 | Placeholder tracker | PIPE-2, PIPE-3 | Open |
 | PIPE-9 | Bounded queues with drop-oldest | none | Open |
 | PIPE-10 | Stage worker and pipeline runner | PIPE-9, PIPE-3 | Open |
@@ -43,7 +43,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-2: Config loading and validation
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a developer, I want one JSON config file per stage plus one for the runtime so that each stage is configured on its own and invalid settings are caught before the pipeline starts.
 - **Covers:** FR-1, FR-2, FR-12
 - **Acceptance:**
@@ -56,7 +56,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-3: Data types
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a developer, I want `Frame`, `Detections`, and `Tracks` types so that frame IDs and timestamps stay attached to every result.
 - **Covers:** FR-9 (data part)
 - **Acceptance:**
@@ -66,7 +66,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-4: Dummy capture: order and timestamps
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a developer, I want `DummyCapture` to read the stereo images from `data/dummy_data` with relative timestamps so that the pipeline has input without a camera.
 - **Covers:** FR-3, FR-4
 - **Acceptance:**
@@ -77,7 +77,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-5: Dummy capture: stop, loop, and input validation
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a developer, I want the dummy capture to either stop at the end of the data or loop so that I can run short and long test runs.
 - **Covers:** FR-5, FR-6
 - **Acceptance:**
@@ -87,7 +87,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-6: Preprocessing pass-through
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a developer, I want a preprocessing stage that does nothing by default so that the stage exists and can be extended later.
 - **Covers:** FR-7
 - **Acceptance:**
@@ -96,7 +96,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-7: Object detection on one selected image
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a developer, I want the detector to run YOLO on either the left or the right image so that I can compare cameras by changing one config value.
 - **Covers:** FR-8, FR-9
 - **Acceptance:**
