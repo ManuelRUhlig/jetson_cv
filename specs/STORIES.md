@@ -23,9 +23,9 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 | PIPE-5 | Dummy capture: stop, loop, and input validation | PIPE-4 | Done |
 | PIPE-6 | Preprocessing pass-through | PIPE-2, PIPE-3 | Done |
 | PIPE-7 | Object detection on one selected image | PIPE-2, PIPE-3 | Done |
-| PIPE-8 | Placeholder tracker | PIPE-2, PIPE-3 | Open |
-| PIPE-9 | Bounded queues with drop-oldest | none | Open |
-| PIPE-10 | Stage worker and pipeline runner | PIPE-9, PIPE-3 | Open |
+| PIPE-8 | Placeholder tracker | PIPE-2, PIPE-3 | Done |
+| PIPE-9 | Bounded queues with drop-oldest | none | Done |
+| PIPE-10 | Stage worker and pipeline runner | PIPE-9, PIPE-3 | Done |
 | PIPE-11 | Clean shutdown on Ctrl+C | PIPE-10 | Open |
 | PIPE-12 | JSON output sink | PIPE-3, PIPE-10 | Open |
 | PIPE-13 | Metrics and timing report | PIPE-10 | Open |
@@ -107,7 +107,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-8: Placeholder tracker
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a developer, I want a tracker stage that forwards detections so that the pipeline shape is complete and a real tracker can replace it later.
 - **Covers:** FR-10
 - **Acceptance:**
@@ -116,7 +116,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-9: Bounded queues with drop-oldest
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a developer, I want bounded queues that drop the oldest pending frame so that latency does not build up and capture never blocks.
 - **Covers:** FR-13
 - **Acceptance:**
@@ -127,7 +127,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-10: Stage worker and pipeline runner
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a developer, I want a generic worker and a pipeline class so that stages run concurrently without containing thread or queue logic.
 - **Covers:** FR-5 (shutdown at end of data), FR-13
 - **Acceptance:**
