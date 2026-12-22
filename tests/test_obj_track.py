@@ -1,9 +1,8 @@
-import importlib
 
 from src.config import load_tracker_config
 from src.data_types import Detections
 
-Tracker = importlib.import_module("src.3_object_tracking.obj_track").Tracker
+from src.stages.obj_track import Tracker
 
 
 def test_config_is_empty_placeholder():
