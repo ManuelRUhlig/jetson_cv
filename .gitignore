@@ -1,4 +1,6 @@
-/data/datasets/
+/data/predictions/
+/data/data_scene_flow/
+/data/data_scene_flow.zip
 /yolo26n.pt
 /output/
 .env
