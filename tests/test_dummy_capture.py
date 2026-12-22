@@ -51,9 +51,67 @@ def test_read_returns_none_after_last_frame_and_stays_none():
     assert cap.read() is None and cap.read() is None
 
 
-def test_unreadable_image_raises_with_path():
+def test_loop_restarts_with_increasing_ids_and_timestamps():
+    cfg = dict(load_dummy_capture_config(), end_behavior="loop")
+    cap = DummyCapture(cfg, fake_imread([]))
+    frames = [cap.read() for _ in range(25)]
+
+    assert [f.frame_id for f in frames] == list(range(25))
+    assert [round(f.capture_timestamp, 6) for f in frames] == [0.5 * i for i in range(25)]
+    assert (frames[10].series_id, frames[10].frame_suffix) == ("000000", "10")
+
+
+def make_dataset(tmp_path, names=None):
+    """Write a fake dataset under tmp_path/data; names defaults to the 10 expected files."""
+    cfg = dict(load_dummy_capture_config(), data_dir="data")
+    names = names if names is not None else [
+        f"{s}_{x}.png" for s in cfg["series_ids"] for x in cfg["frame_suffixes"]
+    ]
+    for sub in (cfg["left_subdir"], cfg["right_subdir"]):
+        (tmp_path / "data" / sub).mkdir(parents=True)
+        for name in names:
+            (tmp_path / "data" / sub / name).write_bytes(b"x")
+    return cfg
+
+
+def test_valid_fake_dataset_starts(tmp_path):
+    cfg = make_dataset(tmp_path)
+    assert len(read_all(DummyCapture(cfg, fake_imread([]), root=tmp_path))) == 10
+
+
+def test_missing_image_fails_at_startup(tmp_path):
     import pytest
 
-    cap = DummyCapture(load_dummy_capture_config(), lambda p: None)
-    with pytest.raises(ValueError, match="cannot read image: .*000000_10.png"):
-        cap.read()
+    cfg = make_dataset(tmp_path, names=[f"{s}_{x}.png" for s in ["000000"] for x in ["10"]])
+    with pytest.raises(ValueError, match="missing image: .*000000_11.png"):
+        DummyCapture(cfg, fake_imread([]), root=tmp_path)
+
+
+def test_unreadable_image_fails_at_startup(tmp_path):
+    import pytest
+
+    cfg = make_dataset(tmp_path)
+    bad = str(tmp_path / "data" / "image_3_right" / "000001_10.png")
+    imread = lambda p: None if p == bad else ("img", p)
+    with pytest.raises(ValueError, match="unreadable image: .*image_3_right.*000001_10.png"):
+        DummyCapture(cfg, imread, root=tmp_path)
+
+
+def test_extra_png_fails_at_startup(tmp_path):
+    import pytest
+
+    cfg = make_dataset(tmp_path)
+    (tmp_path / "data" / "image_2_left" / "000009_10.png").write_bytes(b"x")
+    with pytest.raises(ValueError, match="unexpected image file: .*000009_10.png"):
+        DummyCapture(cfg, fake_imread([]), root=tmp_path)
+
+
+def test_missing_folder_fails_at_startup(tmp_path):
+    import shutil
+
+    import pytest
+
+    cfg = make_dataset(tmp_path)
+    shutil.rmtree(tmp_path / "data" / "image_2_left")
+    with pytest.raises(ValueError, match="image folder not found"):
+        DummyCapture(cfg, fake_imread([]), root=tmp_path)

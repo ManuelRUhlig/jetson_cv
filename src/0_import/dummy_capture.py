@@ -22,13 +22,34 @@ class DummyCapture:
             for suffix in sorted(config["frame_suffixes"])
         ]
         self._imread = imread
+        self._loop = config["end_behavior"] == "loop"
         self._next = 0  # index into _order for the next read
         self._frame_id = 0
+        self._check_files()
+
+    def _check_files(self):
+        """Fail at startup on a missing, unreadable or unexpected image."""
+        names = {f"{series}_{suffix}.png" for series, suffix in self._order}
+        for folder in (self._left_dir, self._right_dir):
+            if not folder.is_dir():
+                raise ValueError(f"image folder not found: {folder}")
+            for path in sorted(folder.iterdir()):
+                if path.suffix.lower() == ".png" and path.name not in names:
+                    raise ValueError(f"unexpected image file: {path}")
+            for name in sorted(names):
+                path = folder / name
+                if not path.is_file():
+                    raise ValueError(f"missing image: {path}")
+                # shortcut: decodes each image once at startup and discards it, to catch corrupt files early; a header-only check would be cheaper, upgrade if startup time matters.
+                if self._imread(str(path)) is None:
+                    raise ValueError(f"unreadable image: {path}")
 
     def read(self):
-        """Return the next Frame, or None after the last one."""
+        """Return the next Frame, or None after the last one (stop mode)."""
         if self._next >= len(self._order):
-            return None
+            if not self._loop:
+                return None
+            self._next = 0  # loop: restart the data; frame_id and timestamps keep counting
         series, suffix = self._order[self._next]
         name = f"{series}_{suffix}.png"
         left = self._load(self._left_dir / name)
