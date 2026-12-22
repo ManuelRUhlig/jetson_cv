@@ -1,7 +1,7 @@
 """Bounded queues with drop-oldest, for the pipeline stages.
 
 put_latest never blocks: when the queue is full it drops the oldest ordinary item
-and inserts the new one. SHUTDOWN is never dropped.
+and inserts the new one. SHUTDOWN is never dropped. Each queue counts its own drops.
 """
 
 import queue
@@ -9,15 +9,6 @@ import threading
 from collections import deque
 
 SHUTDOWN = object()  # end-of-stream sentinel; put_latest never drops it
-
-_counter_lock = threading.Lock()
-_dropped = 0
-
-
-def dropped_count():
-    """Total items dropped by put_latest in this process."""
-    with _counter_lock:
-        return _dropped
 
 
 class BoundedQueue:
@@ -27,6 +18,7 @@ class BoundedQueue:
         self.size = size
         self._items = deque()
         self._cond = threading.Condition()
+        self._dropped = 0
 
     def get(self, timeout=None):
         """Return the oldest item. Raises queue.Empty if none arrives within timeout."""
@@ -39,17 +31,21 @@ class BoundedQueue:
         with self._cond:
             return len(self._items)
 
+    @property
+    def dropped(self):
+        """Items this queue has dropped in put_latest so far."""
+        with self._cond:
+            return self._dropped
+
 
 def put_latest(q, item):
     """Insert item. If q is full, drop the oldest item that is not SHUTDOWN."""
-    global _dropped
     with q._cond:
         if len(q._items) >= q.size:
             for i, old in enumerate(q._items):
                 if old is not SHUTDOWN:
                     del q._items[i]
-                    with _counter_lock:
-                        _dropped += 1
+                    q._dropped += 1
                     break
             else:
                 raise RuntimeError("queue is full of shutdown sentinels; nothing to drop")

@@ -26,9 +26,9 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 | PIPE-8 | Placeholder tracker | PIPE-2, PIPE-3 | Done |
 | PIPE-9 | Bounded queues with drop-oldest | none | Done |
 | PIPE-10 | Stage worker and pipeline runner | PIPE-9, PIPE-3 | Done |
-| PIPE-11 | Clean shutdown on Ctrl+C | PIPE-10 | Open |
-| PIPE-12 | JSON output sink | PIPE-3, PIPE-10 | Open |
-| PIPE-13 | Metrics and timing report | PIPE-10 | Open |
+| PIPE-11 | Clean shutdown on Ctrl+C | PIPE-10 | Done |
+| PIPE-12 | JSON output sink | PIPE-3, PIPE-10 | Done |
+| PIPE-13 | Metrics and timing report | PIPE-10 | Done |
 | PIPE-14 | Entry point `src/main.py` | PIPE-4 to PIPE-13 | Open |
 | PIPE-15 | Repository setup | none | Open |
 | PIPE-16 | Test suite and stub detector | PIPE-4 to PIPE-14 | Open |
@@ -138,7 +138,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-11: Clean shutdown on Ctrl+C
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a user, I want Ctrl+C to stop the pipeline cleanly so that no thread hangs and no resource leaks.
 - **Covers:** FR-14
 - **Acceptance:**
@@ -148,7 +148,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-12: JSON output sink
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a user, I want the raw detection output written to JSON files so that I can inspect the results of each frame.
 - **Covers:** FR-11
 - **Acceptance:**
@@ -160,7 +160,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-13: Metrics and timing report
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a developer, I want per-stage timing, FPS, and latency numbers so that optimization decisions use data.
 - **Covers:** FR-15
 - **Acceptance:**

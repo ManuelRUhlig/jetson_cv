@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from src.runtime.queues import SHUTDOWN, BoundedQueue, dropped_count, put_latest
+from src.runtime.queues import SHUTDOWN, BoundedQueue, put_latest
 
 
 def drain(q):
@@ -24,12 +24,20 @@ def test_size_must_be_one_or_two():
 
 def test_full_queue_drops_oldest_and_keeps_newest():
     q = BoundedQueue(2)
-    before = dropped_count()
     for x in (1, 2, 3):
         put_latest(q, x)
     assert len(q) == 2
     assert drain(q) == [2, 3]
-    assert dropped_count() - before == 1
+    assert q.dropped == 1
+
+
+def test_drop_counts_are_per_queue():
+    a, b = BoundedQueue(1), BoundedQueue(1)
+    put_latest(a, 1)
+    put_latest(a, 2)
+    put_latest(a, 3)
+    put_latest(b, 1)
+    assert (a.dropped, b.dropped) == (2, 0)
 
 
 def test_size_one_keeps_only_newest():
@@ -62,7 +70,6 @@ def test_get_times_out_when_empty():
 def test_threaded_producer_and_slow_consumer_account_for_every_item():
     q = BoundedQueue(1)
     n = 500
-    before = dropped_count()
     received = []
 
     def consume():
@@ -83,4 +90,4 @@ def test_threaded_producer_and_slow_consumer_account_for_every_item():
 
     assert not t.is_alive()
     assert received == sorted(received)
-    assert len(received) + (dropped_count() - before) == n
+    assert len(received) + q.dropped == n

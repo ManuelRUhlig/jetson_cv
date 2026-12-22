@@ -87,6 +87,13 @@ def test_missing_image_fails_at_startup(tmp_path):
         DummyCapture(cfg, fake_imread([]), root=tmp_path)
 
 
+def test_close_makes_read_return_none():
+    cap = DummyCapture(dict(load_dummy_capture_config(), end_behavior="loop"), fake_imread([]))
+    assert cap.read() is not None
+    cap.close()
+    assert cap.read() is None
+
+
 def test_unreadable_image_fails_at_startup(tmp_path):
     import pytest
 
