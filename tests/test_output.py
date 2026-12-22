@@ -12,6 +12,7 @@ from src.config import (
 )
 from src.runtime.output import JsonWriter
 from src.runtime.pipeline import Pipeline
+from tests.stubs import StubModel
 
 cv2 = pytest.importorskip("cv2")
 DummyCapture = importlib.import_module("src.0_import.dummy_capture").DummyCapture
@@ -22,23 +23,12 @@ Tracker = importlib.import_module("src.3_object_tracking.obj_track").Tracker
 JOIN_TIMEOUT = 30
 NOW = datetime(2026, 1, 2, 3, 4, 5, tzinfo=timezone.utc)
 RUN_ID = "20260102T030405Z"
-
-
-class StubResult:
-    """Stands in for ultralytics Results: one fixed detection, serialized like Results.to_json()."""
-
-    def to_json(self):
-        return json.dumps([{"name": "car", "confidence": 0.9}])
-
-
-class StubModel:
-    def predict(self, image, **kwargs):
-        return [StubResult()]
+CAR_JSON = json.dumps([{"name": "car", "confidence": 0.9}])
 
 
 def stub_pipeline(writer):
     capture = DummyCapture(load_dummy_capture_config(), cv2.imread)
-    detector = Detector(load_detector_config(), lambda name: StubModel(), False)
+    detector = Detector(load_detector_config(), lambda name: StubModel(result_json=CAR_JSON), False)
     return Pipeline(
         source=("capture", capture.read),
         stages=[

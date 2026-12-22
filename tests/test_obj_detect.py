@@ -6,28 +6,9 @@ import pytest
 
 from src.config import load_detector_config
 from src.data_types import Frame
+from tests.stubs import StubModel
 
 Detector = importlib.import_module("src.2_object_detection.obj_detect").Detector
-
-
-class StubResult:
-    pass
-
-
-class StubModel:
-    """Fast stand-in for ultralytics YOLO: records each predict call, returns at once."""
-
-    def __init__(self, fail=False):
-        self.calls = []  # (image, kwargs) per predict call, warmup included
-        self.results = []  # the result object returned by each call
-        self.fail = fail
-
-    def predict(self, image, **kwargs):
-        if self.fail:
-            raise RuntimeError("stub failure")
-        self.calls.append((image, kwargs))
-        self.results.append(StubResult())
-        return [self.results[-1]]
 
 
 def cfg(**overrides):

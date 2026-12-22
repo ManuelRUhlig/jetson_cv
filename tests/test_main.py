@@ -8,6 +8,7 @@ import pytest
 
 from src.config import CONFIG_DIR
 from src import main as entry
+from tests.stubs import StubModel
 
 cv2 = pytest.importorskip("cv2")
 Detector = importlib.import_module("src.2_object_detection.obj_detect").Detector
@@ -15,18 +16,6 @@ Tracker = importlib.import_module("src.3_object_tracking.obj_track").Tracker
 
 NOW = datetime(2026, 1, 2, 3, 4, 5, tzinfo=timezone.utc)
 RUN_ID = "20260102T030405Z"
-
-
-class StubResult:
-    def to_json(self):
-        return "[]"
-
-
-class StubModel:
-    """Stands in for ultralytics YOLO: returns at once, no weights needed."""
-
-    def predict(self, image, **kwargs):
-        return [StubResult()]
 
 
 def run_stub(output_root, config_dir=CONFIG_DIR, err=None):

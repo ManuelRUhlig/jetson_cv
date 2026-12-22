@@ -12,6 +12,7 @@ from src.config import (
 )
 from src.data_types import Tracks
 from src.runtime.pipeline import Pipeline
+from tests.stubs import StubModel
 
 cv2 = pytest.importorskip("cv2")
 DummyCapture = importlib.import_module("src.0_import.dummy_capture").DummyCapture
@@ -20,17 +21,6 @@ Detector = importlib.import_module("src.2_object_detection.obj_detect").Detector
 Tracker = importlib.import_module("src.3_object_tracking.obj_track").Tracker
 
 JOIN_TIMEOUT = 30
-
-
-class StubResult:
-    pass
-
-
-class StubModel:
-    """Returns at once: no real YOLO."""
-
-    def predict(self, image, **kwargs):
-        return [StubResult()]
 
 
 def all_dead(pipeline):
