@@ -1,4 +1,3 @@
-import importlib
 import logging
 
 import numpy as np
@@ -6,28 +5,9 @@ import pytest
 
 from src.config import load_detector_config
 from src.data_types import Frame
+from tests.stubs import StubModel
 
-Detector = importlib.import_module("src.2_object_detection.obj_detect").Detector
-
-
-class StubResult:
-    pass
-
-
-class StubModel:
-    """Fast stand-in for ultralytics YOLO: records each predict call, returns at once."""
-
-    def __init__(self, fail=False):
-        self.calls = []  # (image, kwargs) per predict call, warmup included
-        self.results = []  # the result object returned by each call
-        self.fail = fail
-
-    def predict(self, image, **kwargs):
-        if self.fail:
-            raise RuntimeError("stub failure")
-        self.calls.append((image, kwargs))
-        self.results.append(StubResult())
-        return [self.results[-1]]
+from src.stages.obj_detect import Detector
 
 
 def cfg(**overrides):
@@ -64,8 +44,8 @@ def test_model_result_is_unmodified(tmp_path):
     det = Detector(cfg(warmup_iterations=0), lambda name: model, False, root=tmp_path)
     d = det.detect(make_frame(4))
     assert d.model_result is model.results[0]
-    assert (d.frame_id, d.capture_timestamp, d.series_id, d.frame_suffix, d.model) == (
-        4, 2.0, "000000", "10", "yolo26n.pt",
+    assert (d.frame_id, d.capture_timestamp, d.series_id, d.frame_suffix, d.ingest_time, d.model) == (
+        4, 2.0, "000000", "10", 1.0, "yolo26n.pt",
     )
 
 

@@ -25,6 +25,7 @@ class Detections:
     capture_timestamp: float
     series_id: str
     frame_suffix: str
+    ingest_time: float
     image_side: str  # "left" or "right"
     model: str
     model_result: Any  # unmodified ultralytics.engine.results.Results

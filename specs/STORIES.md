@@ -23,15 +23,15 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 | PIPE-5 | Dummy capture: stop, loop, and input validation | PIPE-4 | Done |
 | PIPE-6 | Preprocessing pass-through | PIPE-2, PIPE-3 | Done |
 | PIPE-7 | Object detection on one selected image | PIPE-2, PIPE-3 | Done |
-| PIPE-8 | Placeholder tracker | PIPE-2, PIPE-3 | Open |
-| PIPE-9 | Bounded queues with drop-oldest | none | Open |
-| PIPE-10 | Stage worker and pipeline runner | PIPE-9, PIPE-3 | Open |
-| PIPE-11 | Clean shutdown on Ctrl+C | PIPE-10 | Open |
-| PIPE-12 | JSON output sink | PIPE-3, PIPE-10 | Open |
-| PIPE-13 | Metrics and timing report | PIPE-10 | Open |
-| PIPE-14 | Entry point `src/main.py` | PIPE-4 to PIPE-13 | Open |
-| PIPE-15 | Repository setup | none | Open |
-| PIPE-16 | Test suite and stub detector | PIPE-4 to PIPE-14 | Open |
+| PIPE-8 | Placeholder tracker | PIPE-2, PIPE-3 | Done |
+| PIPE-9 | Bounded queues with drop-oldest | none | Done |
+| PIPE-10 | Stage worker and pipeline runner | PIPE-9, PIPE-3 | Done |
+| PIPE-11 | Clean shutdown on Ctrl+C | PIPE-10 | Done |
+| PIPE-12 | JSON output sink | PIPE-3, PIPE-10 | Done |
+| PIPE-13 | Metrics and timing report | PIPE-10 | Done |
+| PIPE-14 | Entry point `src/main.py` | PIPE-4 to PIPE-13 | Done |
+| PIPE-15 | Repository setup | none | Done |
+| PIPE-16 | Test suite and stub detector | PIPE-4 to PIPE-14 | Done |
 
 ## Stories
 
@@ -107,7 +107,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-8: Placeholder tracker
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a developer, I want a tracker stage that forwards detections so that the pipeline shape is complete and a real tracker can replace it later.
 - **Covers:** FR-10
 - **Acceptance:**
@@ -116,7 +116,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-9: Bounded queues with drop-oldest
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a developer, I want bounded queues that drop the oldest pending frame so that latency does not build up and capture never blocks.
 - **Covers:** FR-13
 - **Acceptance:**
@@ -127,7 +127,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-10: Stage worker and pipeline runner
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a developer, I want a generic worker and a pipeline class so that stages run concurrently without containing thread or queue logic.
 - **Covers:** FR-5 (shutdown at end of data), FR-13
 - **Acceptance:**
@@ -138,7 +138,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-11: Clean shutdown on Ctrl+C
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a user, I want Ctrl+C to stop the pipeline cleanly so that no thread hangs and no resource leaks.
 - **Covers:** FR-14
 - **Acceptance:**
@@ -148,7 +148,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-12: JSON output sink
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a user, I want the raw detection output written to JSON files so that I can inspect the results of each frame.
 - **Covers:** FR-11
 - **Acceptance:**
@@ -160,7 +160,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-13: Metrics and timing report
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a developer, I want per-stage timing, FPS, and latency numbers so that optimization decisions use data.
 - **Covers:** FR-15
 - **Acceptance:**
@@ -171,7 +171,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-14: Entry point
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a user, I want one command to run the pipeline so that I can start a run without writing code.
 - **Covers:** FR-1, FR-3 to FR-15 (integration)
 - **Acceptance:**
@@ -180,7 +180,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-15: Repository setup
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a developer, I want the folders and ignore rules in place so that generated files do not enter git.
 - **Acceptance:**
   - `output/` is listed in `.gitignore`.
@@ -189,7 +189,7 @@ Source spec: `dummy-stereo-image-pipeline.md` (same folder). FR-n and AC-n refer
 
 ### PIPE-16: Test suite and stub detector
 
-- **Status:** Open
+- **Status:** Done
 - **Story:** As a developer, I want focused tests that run without real YOLO inference so that tests are fast and repeatable.
 - **Acceptance:**
   - A fast stub detector (returns immediately) exists for tests. Exact 10-file assertions use only this stub.

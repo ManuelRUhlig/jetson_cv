@@ -1,11 +1,10 @@
-import importlib
 
 import pytest
 
 from src.config import load_preprocessing_config
 from src.data_types import Frame
 
-Preprocessor = importlib.import_module("src.1_preprocessing.preprocessing").Preprocessor
+from src.stages.preprocessing import Preprocessor
 
 
 def make_frame():

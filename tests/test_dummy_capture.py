@@ -1,9 +1,5 @@
-import importlib
-
 from src.config import load_dummy_capture_config, PROJECT_ROOT
-
-capture_mod = importlib.import_module("src.0_import.dummy_capture")
-DummyCapture = capture_mod.DummyCapture
+from src.stages.capture import DummyCapture
 
 
 def fake_imread(calls):
@@ -85,6 +81,13 @@ def test_missing_image_fails_at_startup(tmp_path):
     cfg = make_dataset(tmp_path, names=[f"{s}_{x}.png" for s in ["000000"] for x in ["10"]])
     with pytest.raises(ValueError, match="missing image: .*000000_11.png"):
         DummyCapture(cfg, fake_imread([]), root=tmp_path)
+
+
+def test_close_makes_read_return_none():
+    cap = DummyCapture(dict(load_dummy_capture_config(), end_behavior="loop"), fake_imread([]))
+    assert cap.read() is not None
+    cap.close()
+    assert cap.read() is None
 
 
 def test_unreadable_image_fails_at_startup(tmp_path):
