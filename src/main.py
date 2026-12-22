@@ -41,7 +41,8 @@ def run(*, load_model, gpu_half_supported, imread, detector_cls, tracker_cls,
             load_detector_config(config_dir / "obj_detect.json"), load_model, gpu_half_supported
         )
         tracker = tracker_cls(load_tracker_config(config_dir / "obj_track.json"))
-        writer = JsonWriter(runtime["output_dir"], now=now, root=output_root)
+        writer = JsonWriter(runtime["output_dir"], now=now, root=output_root,
+                            save_annotated=runtime["save_annotated_images"])
     except (ValueError, OSError, RuntimeError) as e:  # ConfigError is a ValueError
         print(f"startup failed: {e}", file=err)
         return EXIT_STARTUP_FAILED
